@@ -14,7 +14,6 @@ class BusinessJobController extends Controller
 
     public function __construct(JobPostRepositoryInterface $jobRepository)
     {
-        $this->middleware('auth:sanctum');
         $this->jobRepository = $jobRepository;
     }
 

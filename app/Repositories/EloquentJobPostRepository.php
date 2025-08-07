@@ -17,11 +17,31 @@ class EloquentJobPostRepository implements JobPostRepositoryInterface
         return JobPost::findOrFail($id);
     }
 
-    public function searchJobs($query, $location)
+    public function searchJobs(?string $keyword, ?string $location, ?string $sector = null, ?string $employmentType = null)
     {
-        return JobPost::where('title', 'LIKE', "%$query%")
-                ->when($location, fn($q) => $q->where('location', 'LIKE', "%$location%"))
-                ->paginate(10);
+        $query = JobPost::query();
+
+        if ($keyword) {
+            $query->where(function ($q) use ($keyword) {
+                $q->where('title', 'ILIKE', "%{$keyword}%")
+                ->orWhere('company_name', 'ILIKE', "%{$keyword}%")
+                ->orWhere('description', 'ILIKE', "%{$keyword}%");
+            });
+        }
+
+        if ($location) {
+            $query->where('location', 'ILIKE', "%{$location}%");
+        }
+
+        if ($sector) {
+            $query->where('sector', 'ILIKE', "%{$sector}%");
+        }
+
+        if ($employmentType) {
+            $query->where('employment_type', $employmentType);
+        }
+
+        return $query->latest()->paginate(10);
     }
 
     public function createJob(array $data)

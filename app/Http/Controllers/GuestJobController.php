@@ -27,7 +27,20 @@ class GuestJobController extends Controller
 
     public function search(Request $request)
     {
-        $jobs = $this->jobRepository->searchJobs($request->q, $request->location);
+        $request->validate([
+            'q' => 'nullable|string',
+            'location' => 'nullable|string',
+            'sector' => 'nullable|string',
+            'employment_type' => 'nullable|string|in:full-time,part-time,contract',
+        ]);
+
+        $jobs = $this->jobRepository->searchJobs(
+            $request->q,
+            $request->location,
+            $request->sector,
+            $request->employment_type
+        );
+
         return JobResource::collection($jobs);
     }
 }
